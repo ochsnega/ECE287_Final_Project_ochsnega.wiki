@@ -1,3 +1,15 @@
-Welcome to the ECE287_Final_Project_ochsnega wiki!
+# Description
 
-Something goes here.
+
+
+# Background
+
+# Basic Design
+
+# Results
+
+# Conclusion
+
+# Media
+
+# Citations
