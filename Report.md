@@ -6,7 +6,7 @@ The goal of this project was to build a system capable of solving systems of thr
 
 Solving systems of linear equations from basic hardware principles is nontrivial because this process almost always requires division, which is itself nontrivial, and often exits the integers, which also complicates the problem. On Dr. Jamieson's recommendation, the LU Decomposition algorithm for solving systems of linear equations was chosen to be implemented.
 
-A system of three variables was chosen because it would be possible to compute the steps by hand, where a system of n variables would require a more complex machine. The algorithm is implemented using signed 16 bit fixed point arithmetic, with the first 12 bits representing the integers and the final four bits being fractional. To reduce the complexity of the input system, only integer values (positive or negative) are permitted as input values.
+A system of three variables was chosen because it would be possible to compute each step by hand, where a system of n variables would require a more complex machine. The algorithm is implemented using signed 16 bit fixed point arithmetic, with the first 12 bits representing the integers and the final four bits being fractional. To reduce the complexity of the input system, only integer values (positive or negative) are permitted as input values.
 
 # Basic Design
 
@@ -32,7 +32,7 @@ Additionally, the LEDs on the board are used to output certain useful signals wi
 * Error due to entering a four digit number larger than 12 bits at the keyboard: LEDG[1]
 * Done signal for the whole system: LEDG[8]
 
-The complex part of this was translating the 16 bit fixed point number into a decimal number. Once a translation was figured out, a multiplication overflow made this difficult to debug. The module that does this is labelled twelve_four_fixed_decimal_w_neg. The seven_segment and seven_segment_negative modules translate decimal digits or a negative signal into seven segment decoding for the FPGA.
+The complex part of this was translating the 16 bit fixed point number into a decimal number without an overflow error. The module that does this is labelled twelve_four_fixed_decimal_w_neg. The seven_segment and seven_segment_negative modules translate decimal digits or a negative signal into seven segment decoding for the FPGA.
 
 ## LU Decomposition Algorithm
 
