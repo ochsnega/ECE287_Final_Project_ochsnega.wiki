@@ -16,7 +16,9 @@ There are three main pieces of the project, with a couple of helper modules, lis
 
 The seven segment displays on the FPGA are used along with a series of slide switches to show the value of the chosen signal. Only the first two fractional digits are shown because of the limited number of seven segment displays on the device. Since the fractional values are multiples of one sixteenth, this is sufficient to know the other fractional digits.
 
-//TODO: Insert picture of the SSD setup.
+![FPGA_Number_Example](https://github.com/ochsnega/ECE287_Final_Project_ochsnega/assets/153142907/2d57c29d-6e8e-4df9-b9fd-36f6011ab59f)
+
+The above shows the representation of the number -1234.5625. Only the first six digits are shown, and the fractional digits precede the integer digits.
 
 The complex part of this was translating the 16 bit fixed point number into a decimal number. Once a translation was figured out, a multiplication overflow made this difficult to debug. The module that does this is labelled twelve_four_fixed_decimal_w_neg. The seven_segment and seven_segment_negative modules translate decimal digits or a negative signal into seven segment decoding for the FPGA.
 
@@ -24,7 +26,7 @@ The complex part of this was translating the 16 bit fixed point number into a de
 
 With the help of [this](https://math.libretexts.org/Bookshelves/Linear_Algebra/Introduction_to_Matrix_Algebra_(Kaw)/01%3A_Chapters/1.07%3A_LU_Decomposition_Method_for_Solving_Simultaneous_Linear_Equations) linear algebra textbook, the LU Decomposition algorithm was broken into doable steps.
 
-TODO: Insert LU Decomposition graphic
+![LU_Decomposition](https://github.com/ochsnega/ECE287_Final_Project_ochsnega/assets/153142907/187f18cb-ed46-435e-8119-d9d67dd78a40)
 
 Because the system was going to utilize fixed point arithmetic, it was necessary to find a module (or learn how) to implement signed fixed-point multiplication and division. While addition and subtraction are also utilized in the algorithm, they are trivial to implement. I was able to use the modules from Project F's repository: [Division](https://github.com/projf/projf-explore/blob/main/lib/maths/div.sv) and [Multiplication](https://github.com/projf/projf-explore/blob/main/lib/maths/mul.sv). After implementing the algorithm with one instantiation of each module was not successful, the final project was implemented with a separate instantiation for each computation. The module LU_Decomposition_parallel computes the solution given the initial coefficient and constant matrices.
 
