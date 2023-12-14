@@ -20,21 +20,50 @@ The seven segment displays on the FPGA are used along with a series of slide swi
 
 The above shows the representation of the number -1234.5625. Only the first six digits are shown, and the fractional digits precede the integer digits.
 
+Additionally, the LEDs on the board are used to output certain useful signals within the system. The average user can ignore these, but a key is provided:
+
+* Error due to overflow in the LU algorithm: LEDR[1]
+* Error due to dividing by zero in the LU algorithm: LEDR[2]
+* Error in the Finite State Machine in the LU algorithm: LEDR[3]
+* Test signal, always negative: LEDR[4]
+* State encoding of the main finite state machine: LEDR[9:5]
+* State encoding of the finite state machine for keyboard input: LEDR[13:10]
+* Signal to show that the keyboard finite state machine is at the START state: LEDG[0]
+* Error due to entering a four digit number larger than 12 bits at the keyboard: LEDG[1]
+* Done signal for the whole system: LEDG[8]
+
 The complex part of this was translating the 16 bit fixed point number into a decimal number. Once a translation was figured out, a multiplication overflow made this difficult to debug. The module that does this is labelled twelve_four_fixed_decimal_w_neg. The seven_segment and seven_segment_negative modules translate decimal digits or a negative signal into seven segment decoding for the FPGA.
 
 ## LU Decomposition Algorithm
 
-With the help of [this](https://math.libretexts.org/Bookshelves/Linear_Algebra/Introduction_to_Matrix_Algebra_(Kaw)/01%3A_Chapters/1.07%3A_LU_Decomposition_Method_for_Solving_Simultaneous_Linear_Equations) linear algebra textbook, the LU Decomposition algorithm was broken into doable steps.
+With the help of [this](https://math.libretexts.org/Bookshelves/Linear_Algebra/Introduction_to_Matrix_Algebra_(Kaw)/01%3A_Chapters/1.07%3A_LU_Decomposition_Method_for_Solving_Simultaneous_Linear_Equations) linear algebra textbook, the LU Decomposition algorithm was broken into doable steps:
 
 ![LU_Decomposition](https://github.com/ochsnega/ECE287_Final_Project_ochsnega/assets/153142907/187f18cb-ed46-435e-8119-d9d67dd78a40)
 
-Because the system was going to utilize fixed point arithmetic, it was necessary to find a module (or learn how) to implement signed fixed-point multiplication and division. While addition and subtraction are also utilized in the algorithm, they are trivial to implement. I was able to use the modules from Project F's repository: [Division](https://github.com/projf/projf-explore/blob/main/lib/maths/div.sv) and [Multiplication](https://github.com/projf/projf-explore/blob/main/lib/maths/mul.sv). After implementing the algorithm with one instantiation of each module was not successful, the final project was implemented with a separate instantiation for each computation. The module LU_Decomposition_parallel computes the solution given the initial coefficient and constant matrices.
+Because the system was going to utilize fixed point arithmetic, it was necessary to find a module (or learn how) to implement signed fixed-point multiplication and division. While addition and subtraction are also utilized in the algorithm, they are trivial to implement. I was able to use the modules from Project F's repository: [Division](https://github.com/projf/projf-explore/blob/main/lib/maths/div.sv) and [Multiplication](https://github.com/projf/projf-explore/blob/main/lib/maths/mul.sv). After implementing the algorithm with one instantiation of each module was not successful, the final project was implemented with a separate instantiation for each computation. 
+
+The module LU_Decomposition_parallel computes the solution given the initial coefficient and constant matrices. It contains a simple finite state machine that was partially optimized to reduce the number of states by having it do as many computations in parallel as possible before moving to the next state, which will contain computations dependent on the previous results.
 
 ## Keyboard Input
 
 The final step was to allow the user to input the values for the coefficient and constant matrix using the keyboard. Information on how the keyboard works, as well as a module for the PS2 protocol used for the keyboard were found at [this](https://www.instructables.com/PS2-Keyboard-for-FPGA/) instructible. Using this module (named keyboard), it was possible to set up a protocol for a user to input values for the system. The user is able to input positive or negative integers, but not fractional values. Because the PS2 protocol utilized sends a signal both when a key is pressed and when it is released, it was necessary to add extra steps to the user protocol to avoid timing issues and double inputs. [This](https://techdocs.altium.com/display/FPGA/PS2+Keyboard+Scan+Codes) website had a table that translated the PS2 signal into which key was pressed, and [this](https://www.ecb.torontomu.ca/~courses/coe608/labs/DE2_115_User_Manual.pdf) page gave the pin assignments for the entire project.
 
 All of the logic for interpreting the results of the PS2 protocol is in the main_3_vari_equation_solver module, which was also the top-level module for the project. This meant that there were two Finite State Machines in this module (one labelled K2N, the other main), one to get input from the keyboard and the other to control the whole system.
+
+### Sample Keyboard Protocol
+
+The following is an example of how a user would enter the number -1234 into the keyboard:
+Note that the user can only use the number pad to enter numbers.
+
+1. User presses "+" to indicate that they are beginning a number. 
+2. To make the number negative, they press "-".
+3. To leave the MINUS state, they press "+".
+4. The user presses "1" as the most significant digit.
+5. To continue entering numbers, they press "+". If they only want one digit, they would press "enter".
+6. Repeat steps 4, 5 where each successive digit is the next most significant digit. If the user enters more than four digits, the system will overflow into the next input.
+7. The sign of the number can be changed at any time before the last digit of the number by pressing "-" as in steps 2 and 3.
+
+If the user makes a mistake in entering the inputs, they must reset the board and start over.
 
 # Results
 
